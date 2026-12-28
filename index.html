@@ -315,8 +315,8 @@
 
   <script>
     const TARGET_EMAIL = "nyxossmp@gmail.com";
-    const WEB3FORMS_KEY = "";
-    const ASSET_VER = "2";
+    const WEB3FORMS_KEY = "1be4f44b-f2bd-43e2-814c-963a22f57362";
+    const ASSET_VER = "3";
 
     const MEDIA = {
       catRoses: "./Katze1.png",
@@ -515,6 +515,7 @@
             body: JSON.stringify({
               access_key: WEB3FORMS_KEY,
               subject: `Date-Zusage von ${payload.name}`,
+              name: payload.name,
               from_name: payload.name,
               email: TARGET_EMAIL,
               message
@@ -537,7 +538,7 @@
         statusEl.textContent = `Direkt an ${TARGET_EMAIL} gesendet.`;
       } else {
         const mailto = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent("Date-Zusage von " + payload.name)}&body=${encodeURIComponent(message)}`;
-        statusEl.innerHTML = `Kein API-Key hinterlegt – <a href="${mailto}" style="color:var(--accent-dark);font-weight:600;">E-Mail-App öffnen</a>, um an ${TARGET_EMAIL} zu senden.`;
+        statusEl.innerHTML = `Versand fehlgeschlagen – <a href="${mailto}" style="color:var(--accent-dark);font-weight:600;">E-Mail-App öffnen</a>, um an ${TARGET_EMAIL} zu senden.`;
       }
 
       stepPlan.classList.remove("active");
