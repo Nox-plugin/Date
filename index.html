@@ -182,6 +182,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .btn-yes {
       background: var(--accent);
       color: #fff;
@@ -189,7 +194,7 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
     }
 
-    .btn-yes:hover {
+    .btn-yes:hover:not(:disabled) {
       background: var(--accent-dark);
     }
 
@@ -316,7 +321,7 @@
   <script>
     const TARGET_EMAIL = "nyxossmp@gmail.com";
     const WEB3FORMS_KEY = "1be4f44b-f2bd-43e2-814c-963a22f57362";
-    const ASSET_VER = "3";
+    const ASSET_VER = "4";
 
     const MEDIA = {
       catRoses: "./Katze1.png",
@@ -490,12 +495,16 @@
       const time = document.getElementById("time-input").value;
       const note = document.getElementById("note-input").value.trim();
       const planError = document.getElementById("plan-error");
+      const sendBtn = document.getElementById("send-btn");
 
       if (!date || !time) {
         planError.textContent = "Bitte Datum und Uhrzeit auswählen.";
         return;
       }
       planError.textContent = "";
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Wird gesendet…";
 
       const payload = { name, date, time, vibe: selectedVibe, note: note || "—", dodges: dodgeCount };
       const message =
@@ -507,24 +516,30 @@
         `Nein-Ausweichmanöver: ${payload.dodges}`;
 
       let sentDirect = false;
+      let errMsg = "";
+
       if (WEB3FORMS_KEY) {
         try {
           const res = await fetch("https://api.web3forms.com/submit", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify({
               access_key: WEB3FORMS_KEY,
               subject: `Date-Zusage von ${payload.name}`,
               name: payload.name,
               from_name: payload.name,
-              email: TARGET_EMAIL,
               message
             })
           });
-          sentDirect = res.ok;
-        } catch (_) {
+          const data = await res.json().catch(() => ({}));
+          sentDirect = res.ok && data.success !== false;
+          if (!sentDirect) errMsg = data.message || `HTTP ${res.status}`;
+        } catch (err) {
           sentDirect = false;
+          errMsg = err && err.message ? err.message : "Netzwerkfehler";
         }
+      } else {
+        errMsg = "Kein API-Key hinterlegt";
       }
 
       document.getElementById("summary-box").innerHTML =
@@ -535,10 +550,9 @@
 
       const statusEl = document.getElementById("mail-status");
       if (sentDirect) {
-        statusEl.textContent = `Direkt an ${TARGET_EMAIL} gesendet.`;
+        statusEl.textContent = `Automatisch an ${TARGET_EMAIL} gesendet.`;
       } else {
-        const mailto = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent("Date-Zusage von " + payload.name)}&body=${encodeURIComponent(message)}`;
-        statusEl.innerHTML = `Versand fehlgeschlagen – <a href="${mailto}" style="color:var(--accent-dark);font-weight:600;">E-Mail-App öffnen</a>, um an ${TARGET_EMAIL} zu senden.`;
+        statusEl.textContent = `Automatischer Versand fehlgeschlagen (${errMsg}).`;
       }
 
       stepPlan.classList.remove("active");
