@@ -90,8 +90,7 @@
       position: relative;
     }
 
-    .media-box img,
-    .media-box video {
+    .media-box img {
       max-width: 100%;
       max-height: 100%;
       width: auto;
@@ -333,72 +332,35 @@
     const WEB3FORMS_KEY = "";
 
     const MEDIA = {
-      catPunch: [
-        "./WhatsApp Sticker 2026-12-28 at 21.25.35",
-        "./cat-punch.webp",
-        "./image_d1ad37.png"
-      ],
-      catRoses: [
-        "./WhatsApp Video 2026-12-28 at 21.26.31.mp4",
-        "./cat-roses.mp4"
-      ],
-      kermitSad: [
-        "./WhatsApp Video 2026-12-28 at 21.26.54.mp4",
-        "./kermit-sad.mp4"
-      ],
-      gift: [
-        "./WhatsApp Video 2026-12-28 at 21.26.26.mp4",
-        "./gift.mp4"
-      ]
+      catRoses: "./Katze1.png",
+      gift: "./geschenk.png",
+      kermitSad: "./katze2.png",
+      catPunch: "./Screenshot 2026-12-28 214203.png"
     };
 
-    function renderMedia(container, candidates, fallbackLabel) {
-      const list = Array.isArray(candidates) ? candidates : [candidates];
-      let idx = 0;
-
-      function tryNext() {
-        if (idx >= list.length) {
-          container.innerHTML = `<div class="media-fallback">Datei nicht gefunden (${escapeHtml(fallbackLabel)}). Prüfe Namen & Groß-/Kleinschreibung im Repo.</div>`;
-          return;
-        }
-        const rawSrc = list[idx++];
-        const encodedSrc = encodeURI(rawSrc);
-        const isVideo = /\.(mp4|webm|mov)(\?.*)?$/i.test(rawSrc);
-
-        container.innerHTML = "";
-        if (isVideo) {
-          const v = document.createElement("video");
-          v.src = encodedSrc;
-          v.autoplay = true;
-          v.loop = true;
-          v.muted = true;
-          v.playsInline = true;
-          v.addEventListener("error", tryNext, { once: true });
-          v.addEventListener("canplay", () => v.play().catch(() => {}), { once: true });
-          container.appendChild(v);
-        } else {
-          const img = document.createElement("img");
-          img.src = encodedSrc;
-          img.alt = fallbackLabel;
-          img.addEventListener("error", tryNext, { once: true });
-          container.appendChild(img);
-        }
-      }
-      tryNext();
+    function renderImage(container, src, altText) {
+      container.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = encodeURI(src);
+      img.alt = altText;
+      img.addEventListener("error", () => {
+        container.innerHTML = `<div class="media-fallback">Bild nicht gefunden: <strong>${escapeHtml(src)}</strong></div>`;
+      }, { once: true });
+      container.appendChild(img);
     }
 
     const askMedia = document.getElementById("ask-media");
     const planMedia = document.getElementById("plan-media");
     const doneMedia = document.getElementById("done-media");
 
-    renderMedia(askMedia, MEDIA.catRoses, "cat-roses");
-    renderMedia(planMedia, MEDIA.gift, "gift");
-    renderMedia(doneMedia, MEDIA.catPunch, "cat-punch");
+    renderImage(askMedia, MEDIA.catRoses, "Katze mit Rosen");
+    renderImage(planMedia, MEDIA.gift, "Geschenkbox");
+    renderImage(doneMedia, MEDIA.catPunch, "Boxende Katze");
 
     const teases = [
       "Ganz smooth vorbei…",
       "Nope, falsche Richtung.",
-      "Selbst die Katze sagt nein zu deinem Nein.",
+      "Selbst Kermit ist am Boden zerstört.",
       "Der Nein-Button gleitet einfach weiter.",
       "Komm schon, klick einfach Ja."
     ];
@@ -504,9 +466,9 @@
       yesBtn.style.transform = `scale(${yesScale})`;
 
       if (dodgeCount === 2) {
-        renderMedia(askMedia, MEDIA.kermitSad, "kermit-sad");
+        renderImage(askMedia, MEDIA.kermitSad, "Trauriger Kermit");
       } else if (dodgeCount === 4) {
-        renderMedia(askMedia, MEDIA.catPunch, "cat-punch");
+        renderImage(askMedia, MEDIA.catPunch, "Boxende Katze");
       }
     }
 
