@@ -33,7 +33,7 @@
         radial-gradient(circle at 18% 15%, rgba(217, 138, 108, 0.22), transparent 45%),
         radial-gradient(circle at 85% 80%, rgba(196, 162, 132, 0.24), transparent 48%),
         var(--bg);
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     .card {
@@ -45,7 +45,7 @@
       padding: 32px 28px;
       box-shadow: var(--shadow);
       position: relative;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
     }
 
     .badge {
@@ -98,6 +98,13 @@
       height: 100%;
       object-fit: contain;
       display: block;
+    }
+
+    .media-fallback {
+      padding: 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
 
     label {
@@ -182,7 +189,6 @@
       font-weight: 600;
       font-size: 0.98rem;
       cursor: pointer;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
@@ -191,11 +197,11 @@
       background: var(--accent);
       color: #fff;
       box-shadow: 0 10px 24px rgba(201, 106, 75, 0.28);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
     }
 
     .btn-yes:hover {
       background: var(--accent-dark);
-      transform: translateY(-2px);
     }
 
     .btn-no {
@@ -203,6 +209,8 @@
       color: var(--ink);
       border: 1px solid var(--border);
       z-index: 50;
+      will-change: transform, left, top;
+      box-shadow: 0 10px 24px rgba(36, 30, 26, 0.08);
     }
 
     .tease {
@@ -250,14 +258,11 @@
   <main class="card">
     <div class="badge">✦ kleine Anfrage · noyxr</div>
 
-    <!-- STEP 1: Name + Frage -->
     <section class="step active" id="step-ask">
       <h1>Lust auf ein Date?</h1>
       <p class="sub">Bevor du antwortest: Wie heißt du? Und überleg dir gut, was du klickst.</p>
 
-      <div class="media-box" id="ask-media">
-        <video src="cat-roses.mp4" autoplay loop muted playsinline></video>
-      </div>
+      <div class="media-box" id="ask-media"></div>
 
       <div class="field">
         <label for="name-input">Dein Name (Pflichtfeld)</label>
@@ -273,14 +278,11 @@
       <div class="tease" id="tease-text"></div>
     </section>
 
-    <!-- STEP 2: Wann & Wie -->
     <section class="step" id="step-plan">
       <h1>Nice. Wann passt’s?</h1>
       <p class="sub" id="plan-sub">Such dir einen Tag, eine Uhrzeit und einen Vibe aus.</p>
 
-      <div class="media-box">
-        <video src="gift.mp4" autoplay loop muted playsinline></video>
-      </div>
+      <div class="media-box" id="plan-media"></div>
 
       <div class="grid-2 field">
         <div>
@@ -315,14 +317,11 @@
       </button>
     </section>
 
-    <!-- STEP 3: Bestätigung -->
     <section class="step" id="step-done">
       <h1>Steht.</h1>
       <p class="sub">Deine Antwort ist raus – ich freu mich drauf.</p>
 
-      <div class="media-box">
-        <img src="image_d1ad37.png" alt="Katze" />
-      </div>
+      <div class="media-box" id="done-media"></div>
 
       <div class="summary-box" id="summary-box"></div>
       <div class="footer-note" id="mail-status"></div>
@@ -331,15 +330,76 @@
 
   <script>
     const TARGET_EMAIL = "nyxossmp@gmail.com";
-    // Optional: Trage hier deine Web3Forms Access Key ein (kostenlos auf web3forms.com mit nyxossmp@gmail.com).
-    // Solange leer, nutzt die Seite automatisch einen mailto:-Fallback.
     const WEB3FORMS_KEY = "";
 
+    const MEDIA = {
+      catPunch: [
+        "./WhatsApp Sticker 2026-12-28 at 21.25.35",
+        "./cat-punch.webp",
+        "./image_d1ad37.png"
+      ],
+      catRoses: [
+        "./WhatsApp Video 2026-12-28 at 21.26.31.mp4",
+        "./cat-roses.mp4"
+      ],
+      kermitSad: [
+        "./WhatsApp Video 2026-12-28 at 21.26.54.mp4",
+        "./kermit-sad.mp4"
+      ],
+      gift: [
+        "./WhatsApp Video 2026-12-28 at 21.26.26.mp4",
+        "./gift.mp4"
+      ]
+    };
+
+    function renderMedia(container, candidates, fallbackLabel) {
+      const list = Array.isArray(candidates) ? candidates : [candidates];
+      let idx = 0;
+
+      function tryNext() {
+        if (idx >= list.length) {
+          container.innerHTML = `<div class="media-fallback">Datei nicht gefunden (${escapeHtml(fallbackLabel)}). Prüfe Namen & Groß-/Kleinschreibung im Repo.</div>`;
+          return;
+        }
+        const rawSrc = list[idx++];
+        const encodedSrc = encodeURI(rawSrc);
+        const isVideo = /\.(mp4|webm|mov)(\?.*)?$/i.test(rawSrc);
+
+        container.innerHTML = "";
+        if (isVideo) {
+          const v = document.createElement("video");
+          v.src = encodedSrc;
+          v.autoplay = true;
+          v.loop = true;
+          v.muted = true;
+          v.playsInline = true;
+          v.addEventListener("error", tryNext, { once: true });
+          v.addEventListener("canplay", () => v.play().catch(() => {}), { once: true });
+          container.appendChild(v);
+        } else {
+          const img = document.createElement("img");
+          img.src = encodedSrc;
+          img.alt = fallbackLabel;
+          img.addEventListener("error", tryNext, { once: true });
+          container.appendChild(img);
+        }
+      }
+      tryNext();
+    }
+
+    const askMedia = document.getElementById("ask-media");
+    const planMedia = document.getElementById("plan-media");
+    const doneMedia = document.getElementById("done-media");
+
+    renderMedia(askMedia, MEDIA.catRoses, "cat-roses");
+    renderMedia(planMedia, MEDIA.gift, "gift");
+    renderMedia(doneMedia, MEDIA.catPunch, "cat-punch");
+
     const teases = [
-      "Der Button hat kurz gezuckt… versuch’s nochmal.",
+      "Ganz smooth vorbei…",
       "Nope, falsche Richtung.",
       "Selbst die Katze sagt nein zu deinem Nein.",
-      "Der Nein-Button ist gerade im Urlaub.",
+      "Der Nein-Button gleitet einfach weiter.",
       "Komm schon, klick einfach Ja."
     ];
 
@@ -352,11 +412,35 @@
     const yesBtn = document.getElementById("yes-btn");
     const noBtn = document.getElementById("no-btn");
     const teaseText = document.getElementById("tease-text");
-    const askMedia = document.getElementById("ask-media");
 
     let dodgeCount = 0;
     let selectedVibe = "Kaffee & Spaziergang";
     let noEscaped = false;
+
+    let curX = 0, curY = 0, targetX = 0, targetY = 0, curTilt = 0, targetTilt = 0;
+    let rafId = null;
+
+    function animateNoButton() {
+      const ease = 0.11;
+      curX += (targetX - curX) * ease;
+      curY += (targetY - curY) * ease;
+      curTilt += (targetTilt - curTilt) * 0.14;
+
+      noBtn.style.left = curX + "px";
+      noBtn.style.top = curY + "px";
+      noBtn.style.transform = `rotate(${curTilt.toFixed(2)}deg)`;
+
+      if (
+        Math.abs(targetX - curX) > 0.4 ||
+        Math.abs(targetY - curY) > 0.4 ||
+        Math.abs(targetTilt - curTilt) > 0.1
+      ) {
+        rafId = requestAnimationFrame(animateNoButton);
+      } else {
+        targetTilt = 0;
+        rafId = null;
+      }
+    }
 
     function requireName() {
       const val = nameInput.value.trim();
@@ -369,7 +453,7 @@
       return val;
     }
 
-    function dodgeNoButton() {
+    function dodgeNoButton(pointerX, pointerY) {
       const name = nameInput.value.trim();
       if (!name) {
         nameError.textContent = "Erst Namen eintragen, dann weglaufen.";
@@ -378,50 +462,66 @@
       }
       nameError.textContent = "";
 
+      const rect = noBtn.getBoundingClientRect();
       if (!noEscaped) {
-        const rect = noBtn.getBoundingClientRect();
+        curX = targetX = rect.left;
+        curY = targetY = rect.top;
         noBtn.style.position = "fixed";
-        noBtn.style.left = rect.left + "px";
-        noBtn.style.top = rect.top + "px";
+        noBtn.style.left = curX + "px";
+        noBtn.style.top = curY + "px";
         noBtn.style.margin = "0";
         noEscaped = true;
       }
 
-      const pad = 20;
+      const pad = 24;
       const bw = noBtn.offsetWidth;
       const bh = noBtn.offsetHeight;
       const maxX = Math.max(pad, window.innerWidth - bw - pad);
       const maxY = Math.max(pad, window.innerHeight - bh - pad);
 
-      const x = pad + Math.random() * (maxX - pad);
-      const y = pad + Math.random() * (maxY - pad);
+      let nextX = pad + Math.random() * (maxX - pad);
+      let nextY = pad + Math.random() * (maxY - pad);
 
-      noBtn.style.left = x + "px";
-      noBtn.style.top = y + "px";
+      if (typeof pointerX === "number" && typeof pointerY === "number") {
+        const dx = (rect.left + bw / 2) - pointerX;
+        const dy = (rect.top + bh / 2) - pointerY;
+        const dist = Math.hypot(dx, dy) || 1;
+        const push = 180;
+        nextX = Math.min(maxX, Math.max(pad, targetX + (dx / dist) * push + (Math.random() - 0.5) * 90));
+        nextY = Math.min(maxY, Math.max(pad, targetY + (dy / dist) * push + (Math.random() - 0.5) * 90));
+      }
+
+      targetTilt = (nextX > targetX ? 1 : -1) * 9;
+      targetX = nextX;
+      targetY = nextY;
+
+      if (!rafId) rafId = requestAnimationFrame(animateNoButton);
 
       teaseText.textContent = teases[dodgeCount % teases.length];
       dodgeCount++;
 
-      const yesScale = Math.min(1.26, 1 + dodgeCount * 0.04);
+      const yesScale = Math.min(1.24, 1 + dodgeCount * 0.035);
       yesBtn.style.transform = `scale(${yesScale})`;
 
       if (dodgeCount === 2) {
-        askMedia.innerHTML = `<video src="kermit-sad.mp4" autoplay loop muted playsinline></video>`;
+        renderMedia(askMedia, MEDIA.kermitSad, "kermit-sad");
       } else if (dodgeCount === 4) {
-        askMedia.innerHTML = `<img src="image_d1ad37.png" alt="Katze" />`;
+        renderMedia(askMedia, MEDIA.catPunch, "cat-punch");
       }
     }
 
-    noBtn.addEventListener("pointerenter", dodgeNoButton);
+    noBtn.addEventListener("pointermove", (e) => dodgeNoButton(e.clientX, e.clientY));
+    noBtn.addEventListener("pointerenter", (e) => dodgeNoButton(e.clientX, e.clientY));
     noBtn.addEventListener("click", (e) => {
       e.preventDefault();
-      dodgeNoButton();
+      dodgeNoButton(e.clientX, e.clientY);
     });
 
     yesBtn.addEventListener("click", () => {
       const name = requireName();
       if (!name) return;
 
+      if (rafId) cancelAnimationFrame(rafId);
       noBtn.style.display = "none";
       document.getElementById("plan-sub").textContent = `Sehr gut, ${name}. Wann passt’s dir?`;
       stepAsk.classList.remove("active");
@@ -451,15 +551,7 @@
       }
       planError.textContent = "";
 
-      const payload = {
-        name,
-        date,
-        time,
-        vibe: selectedVibe,
-        note: note || "—",
-        dodges: dodgeCount
-      };
-
+      const payload = { name, date, time, vibe: selectedVibe, note: note || "—", dodges: dodgeCount };
       const message =
         `Date-Zusage von ${payload.name}\n` +
         `Datum: ${payload.date}\n` +
@@ -507,7 +599,7 @@
     });
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (m) => ({
+      return String(str).replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
