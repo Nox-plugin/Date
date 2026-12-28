@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Date? — noyxr</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6efe8;
+      --card: #fffaf5;
+      --ink: #241e1a;
+      --muted: #6f6259;
+      --accent: #c96a4b;
+      --accent-dark: #a85236;
+      --soft: #efe3d7;
+      --border: rgba(36, 30, 26, 0.1);
+      --shadow: 0 24px 60px rgba(45, 31, 21, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(217, 138, 108, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(196, 162, 132, 0.24), transparent 48%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.85rem, 4vw, 2.35rem);
+      line-height: 1.12;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .media-box {
+      width: 100%;
+      height: 215px;
+      border-radius: 20px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      margin-bottom: 22px;
+      position: relative;
+    }
+
+    .media-box img,
+    .media-box video {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(201, 106, 75, 0.14);
+    }
+
+    .field { margin-bottom: 16px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+      min-height: 64px;
+      position: relative;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 24px;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-yes {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(201, 106, 75, 0.28);
+    }
+
+    .btn-yes:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-no {
+      background: var(--soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    .tease {
+      min-height: 22px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--accent-dark);
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .error {
+      color: #b42318;
+      font-size: 0.84rem;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .step { display: none; animation: fadeIn 0.35s ease; }
+    .step.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .summary-box {
+      background: var(--soft);
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 0.93rem;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">✦ kleine Anfrage · noyxr</div>
+
+    <!-- STEP 1: Name + Frage -->
+    <section class="step active" id="step-ask">
+      <h1>Lust auf ein Date?</h1>
+      <p class="sub">Bevor du antwortest: Wie heißt du? Und überleg dir gut, was du klickst.</p>
+
+      <div class="media-box" id="ask-media">
+        <video src="cat-roses.mp4" autoplay loop muted playsinline></video>
+      </div>
+
+      <div class="field">
+        <label for="name-input">Dein Name (Pflichtfeld)</label>
+        <input id="name-input" type="text" placeholder="z. B. Mia" autocomplete="name" required />
+        <div class="error" id="name-error"></div>
+      </div>
+
+      <div class="actions" id="actions-area">
+        <button class="btn btn-yes" id="yes-btn" type="button">Ja, safe</button>
+        <button class="btn btn-no" id="no-btn" type="button">Nein</button>
+      </div>
+
+      <div class="tease" id="tease-text"></div>
+    </section>
+
+    <!-- STEP 2: Wann & Wie -->
+    <section class="step" id="step-plan">
+      <h1>Nice. Wann passt’s?</h1>
+      <p class="sub" id="plan-sub">Such dir einen Tag, eine Uhrzeit und einen Vibe aus.</p>
+
+      <div class="media-box">
+        <video src="gift.mp4" autoplay loop muted playsinline></video>
+      </div>
+
+      <div class="grid-2 field">
+        <div>
+          <label for="date-input">Datum</label>
+          <input id="date-input" type="date" required />
+        </div>
+        <div>
+          <label for="time-input">Uhrzeit</label>
+          <input id="time-input" type="time" value="17:30" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Idee</label>
+        <div class="chips" id="vibe-chips">
+          <button class="chip active" type="button" data-vibe="Kaffee & Spaziergang">Kaffee & Spaziergang</button>
+          <button class="chip" type="button" data-vibe="Kino & Snacks">Kino & Snacks</button>
+          <button class="chip" type="button" data-vibe="Pizza / Essen gehen">Pizza / Essen gehen</button>
+          <button class="chip" type="button" data-vibe="Überrasch mich">Überrasch mich</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="note-input">Optionaler Wunsch</label>
+        <textarea id="note-input" rows="2" placeholder="Irgendwas, worauf du Bock hast?"></textarea>
+      </div>
+
+      <div class="error" id="plan-error"></div>
+
+      <button class="btn btn-yes" style="width: 100%;" id="send-btn" type="button">
+        Bestätigen & abschicken
+      </button>
+    </section>
+
+    <!-- STEP 3: Bestätigung -->
+    <section class="step" id="step-done">
+      <h1>Steht.</h1>
+      <p class="sub">Deine Antwort ist raus – ich freu mich drauf.</p>
+
+      <div class="media-box">
+        <img src="image_d1ad37.png" alt="Katze" />
+      </div>
+
+      <div class="summary-box" id="summary-box"></div>
+      <div class="footer-note" id="mail-status"></div>
+    </section>
+  </main>
+
+  <script>
+    const TARGET_EMAIL = "nyxossmp@gmail.com";
+    // Optional: Trage hier deine Web3Forms Access Key ein (kostenlos auf web3forms.com mit nyxossmp@gmail.com).
+    // Solange leer, nutzt die Seite automatisch einen mailto:-Fallback.
+    const WEB3FORMS_KEY = "";
+
+    const teases = [
+      "Der Button hat kurz gezuckt… versuch’s nochmal.",
+      "Nope, falsche Richtung.",
+      "Selbst die Katze sagt nein zu deinem Nein.",
+      "Der Nein-Button ist gerade im Urlaub.",
+      "Komm schon, klick einfach Ja."
+    ];
+
+    const stepAsk = document.getElementById("step-ask");
+    const stepPlan = document.getElementById("step-plan");
+    const stepDone = document.getElementById("step-done");
+
+    const nameInput = document.getElementById("name-input");
+    const nameError = document.getElementById("name-error");
+    const yesBtn = document.getElementById("yes-btn");
+    const noBtn = document.getElementById("no-btn");
+    const teaseText = document.getElementById("tease-text");
+    const askMedia = document.getElementById("ask-media");
+
+    let dodgeCount = 0;
+    let selectedVibe = "Kaffee & Spaziergang";
+    let noEscaped = false;
+
+    function requireName() {
+      const val = nameInput.value.trim();
+      if (!val) {
+        nameError.textContent = "Bitte trag zuerst deinen Namen ein.";
+        nameInput.focus();
+        return null;
+      }
+      nameError.textContent = "";
+      return val;
+    }
+
+    function dodgeNoButton() {
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameError.textContent = "Erst Namen eintragen, dann weglaufen.";
+        nameInput.focus();
+        return;
+      }
+      nameError.textContent = "";
+
+      if (!noEscaped) {
+        const rect = noBtn.getBoundingClientRect();
+        noBtn.style.position = "fixed";
+        noBtn.style.left = rect.left + "px";
+        noBtn.style.top = rect.top + "px";
+        noBtn.style.margin = "0";
+        noEscaped = true;
+      }
+
+      const pad = 20;
+      const bw = noBtn.offsetWidth;
+      const bh = noBtn.offsetHeight;
+      const maxX = Math.max(pad, window.innerWidth - bw - pad);
+      const maxY = Math.max(pad, window.innerHeight - bh - pad);
+
+      const x = pad + Math.random() * (maxX - pad);
+      const y = pad + Math.random() * (maxY - pad);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+
+      teaseText.textContent = teases[dodgeCount % teases.length];
+      dodgeCount++;
+
+      const yesScale = Math.min(1.26, 1 + dodgeCount * 0.04);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      if (dodgeCount === 2) {
+        askMedia.innerHTML = `<video src="kermit-sad.mp4" autoplay loop muted playsinline></video>`;
+      } else if (dodgeCount === 4) {
+        askMedia.innerHTML = `<img src="image_d1ad37.png" alt="Katze" />`;
+      }
+    }
+
+    noBtn.addEventListener("pointerenter", dodgeNoButton);
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      dodgeNoButton();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      const name = requireName();
+      if (!name) return;
+
+      noBtn.style.display = "none";
+      document.getElementById("plan-sub").textContent = `Sehr gut, ${name}. Wann passt’s dir?`;
+      stepAsk.classList.remove("active");
+      stepPlan.classList.add("active");
+    });
+
+    document.querySelectorAll("#vibe-chips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#vibe-chips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedVibe = chip.dataset.vibe;
+      });
+    });
+
+    document.getElementById("send-btn").addEventListener("click", async () => {
+      const name = requireName();
+      if (!name) return;
+
+      const date = document.getElementById("date-input").value;
+      const time = document.getElementById("time-input").value;
+      const note = document.getElementById("note-input").value.trim();
+      const planError = document.getElementById("plan-error");
+
+      if (!date || !time) {
+        planError.textContent = "Bitte Datum und Uhrzeit auswählen.";
+        return;
+      }
+      planError.textContent = "";
+
+      const payload = {
+        name,
+        date,
+        time,
+        vibe: selectedVibe,
+        note: note || "—",
+        dodges: dodgeCount
+      };
+
+      const message =
+        `Date-Zusage von ${payload.name}\n` +
+        `Datum: ${payload.date}\n` +
+        `Uhrzeit: ${payload.time}\n` +
+        `Idee: ${payload.vibe}\n` +
+        `Wunsch: ${payload.note}\n` +
+        `Nein-Ausweichmanöver: ${payload.dodges}`;
+
+      let sentDirect = false;
+      if (WEB3FORMS_KEY) {
+        try {
+          const res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_KEY,
+              subject: `Date-Zusage von ${payload.name}`,
+              from_name: payload.name,
+              email: TARGET_EMAIL,
+              message
+            })
+          });
+          sentDirect = res.ok;
+        } catch (_) {
+          sentDirect = false;
+        }
+      }
+
+      document.getElementById("summary-box").innerHTML =
+        `<strong>Name:</strong> ${escapeHtml(payload.name)}<br>` +
+        `<strong>Termin:</strong> ${escapeHtml(payload.date)} um ${escapeHtml(payload.time)}<br>` +
+        `<strong>Idee:</strong> ${escapeHtml(payload.vibe)}<br>` +
+        `<strong>Wunsch:</strong> ${escapeHtml(payload.note)}`;
+
+      const statusEl = document.getElementById("mail-status");
+      if (sentDirect) {
+        statusEl.textContent = `Direkt an ${TARGET_EMAIL} gesendet.`;
+      } else {
+        const mailto = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent("Date-Zusage von " + payload.name)}&body=${encodeURIComponent(message)}`;
+        statusEl.innerHTML = `Kein API-Key hinterlegt – <a href="${mailto}" style="color:var(--accent-dark);font-weight:600;">E-Mail-App öffnen</a>, um an ${TARGET_EMAIL} zu senden.`;
+      }
+
+      stepPlan.classList.remove("active");
+      stepDone.classList.add("active");
+    });
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
