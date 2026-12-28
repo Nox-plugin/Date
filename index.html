@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Date? — noyxr</title>
+  <title>Date?</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,33 +38,19 @@
 
     .card {
       width: 100%;
-      max-width: 470px;
+      max-width: 450px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 28px;
-      padding: 32px 28px;
+      padding: 30px 26px;
       box-shadow: var(--shadow);
       position: relative;
       z-index: 2;
     }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--soft);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      margin-bottom: 18px;
-    }
-
     h1 {
       font-family: "Fraunces", Georgia, serif;
-      font-size: clamp(1.85rem, 4vw, 2.35rem);
+      font-size: clamp(1.85rem, 4vw, 2.3rem);
       line-height: 1.12;
       font-weight: 600;
       margin-bottom: 10px;
@@ -72,21 +58,23 @@
 
     .sub {
       color: var(--muted);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       line-height: 1.55;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .media-box {
       width: 100%;
-      height: 215px;
+      height: 156px;
+      padding: 12px;
       border-radius: 20px;
       background: var(--soft);
       border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       position: relative;
     }
 
@@ -94,15 +82,16 @@
       max-width: 100%;
       max-height: 100%;
       width: auto;
-      height: 100%;
+      height: auto;
       object-fit: contain;
+      border-radius: 12px;
       display: block;
     }
 
     .media-fallback {
-      padding: 16px;
+      padding: 12px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
@@ -255,8 +244,6 @@
 </head>
 <body>
   <main class="card">
-    <div class="badge">✦ kleine Anfrage · noyxr</div>
-
     <section class="step active" id="step-ask">
       <h1>Lust auf ein Date?</h1>
       <p class="sub">Bevor du antwortest: Wie heißt du? Und überleg dir gut, was du klickst.</p>
@@ -280,8 +267,6 @@
     <section class="step" id="step-plan">
       <h1>Nice. Wann passt’s?</h1>
       <p class="sub" id="plan-sub">Such dir einen Tag, eine Uhrzeit und einen Vibe aus.</p>
-
-      <div class="media-box" id="plan-media"></div>
 
       <div class="grid-2 field">
         <div>
@@ -333,7 +318,6 @@
 
     const MEDIA = {
       catRoses: "./Katze1.png",
-      gift: "./geschenk.png",
       kermitSad: "./katze2.png",
       catPunch: "./Screenshot 2026-12-28 214203.png"
     };
@@ -350,11 +334,9 @@
     }
 
     const askMedia = document.getElementById("ask-media");
-    const planMedia = document.getElementById("plan-media");
     const doneMedia = document.getElementById("done-media");
 
     renderImage(askMedia, MEDIA.catRoses, "Katze mit Rosen");
-    renderImage(planMedia, MEDIA.gift, "Geschenkbox");
     renderImage(doneMedia, MEDIA.catPunch, "Boxende Katze");
 
     const teases = [
